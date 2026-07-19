@@ -1,0 +1,9 @@
+venv/
+__pycache__/
+*.pyc
+.appeears_token
+.modis_task_id
+data/raw/
+data/processed/suddsight_predictions.db
+.DS_Store
+Thumbs.db
