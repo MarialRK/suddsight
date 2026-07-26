@@ -1,6 +1,6 @@
 ﻿import axios from "axios"
 
-const API_URL = "http://localhost:8000"
+const API_URL = "https://suddsight.onrender.com"
 
 export const getCounties = () => axios.get(API_URL + "/counties").then(r => r.data)
 
