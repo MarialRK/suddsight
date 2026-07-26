@@ -1,6 +1,7 @@
 venv/
 __pycache__/
 *.pyc
-data/
-figures/
+data/processed/chirps_clipped/
+data/processed/*.tif
 notebooks/
+figures/
