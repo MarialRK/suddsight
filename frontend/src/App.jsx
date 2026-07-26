@@ -5,6 +5,7 @@ import { Droplets, TrendingUp, AlertTriangle, CheckCircle, Waves, Compass, Shiel
 import jsPDF from 'jspdf'
 import { getCounties, predict, getHistory } from './api'
 import 'leaflet/dist/leaflet.css'
+import PrivacyPolicy from './PrivacyPolicy'
 
 const COUNTY_COORDS = {
   "Bor South": [6.21, 31.56], "Twic East": [7.17, 31.41], "Duk": [7.80, 31.45],
@@ -149,6 +150,7 @@ export default function App() {
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState(null)
   const [history, setHistory] = useState([])
+  const [showPrivacy, setShowPrivacy] = useState(false)
 
   useEffect(() => {
     getCounties().then(setCounties).catch(() => setError('Could not reach SuddSight API. Is the backend running on port 8000?'))
@@ -366,7 +368,17 @@ export default function App() {
 
       <footer style={{ textAlign: 'center', color: '#475569', fontSize: '12px', marginTop: '44px', paddingBottom: '20px' }}>
         SuddSight - BSc Software Engineering Capstone - Daniel Marial Reng Kudum - Real satellite data, real ML, real explanations
+        <div style={{ marginTop: '10px' }}>
+          <button
+            onClick={() => setShowPrivacy(true)}
+            style={{ background: 'none', border: 'none', color: '#38bdf8', cursor: 'pointer', textDecoration: 'underline', fontSize: '12px', padding: 0 }}
+          >
+            Privacy Policy & Responsible Use Notice
+          </button>
+        </div>
       </footer>
+
+      {showPrivacy && <PrivacyPolicy onClose={() => setShowPrivacy(false)} />}
     </div>
   )
 }
