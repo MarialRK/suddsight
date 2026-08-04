@@ -145,3 +145,9 @@ Supervisor: Hubert Apana
 ## Responsible Use
 
 SuddSight is a decision-support tool, not a replacement for expert judgment. Predictions carry uncertainty. Final evacuation and disaster response decisions remain under the authority of the Relief and Rehabilitation Commission and humanitarian partners. 
+
+## Authentication
+`/predict` and `/history` require HTTP Basic Auth.
+Default credentials for review purposes: username `reviewer`, password `suddsight2026`.
+Set `SUDDSIGHT_USER` and `SUDDSIGHT_PASS` environment variables to override before any production use.
+
