@@ -1,12 +1,13 @@
-"""
+﻿"""
 api.py
 SuddSight - FastAPI backend for the flood-risk prediction dashboard.
 Serves predictions from the deployed XGBoost model with SHAP explanations,
 and logs each prediction to a local SQLite database.
 """
 
-from fastapi import FastAPI
+from fastapi import FastAPI, Depends, HTTPException, status
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.security import HTTPBasic, HTTPBasicCredentials
 from pydantic import BaseModel
 import pandas as pd
 import numpy as np
@@ -14,6 +15,7 @@ import pickle
 import shap
 import sqlite3
 import os
+import secrets
 from datetime import datetime
 
 app = FastAPI(title="SuddSight API", description="Interpretable Flood-Risk Prediction for the Sudd Wetland")
@@ -32,6 +34,22 @@ with open("models/xgboost_features.pkl", "rb") as f:
     FEATURES = pickle.load(f)
 
 explainer = shap.TreeExplainer(model)
+
+# --- Basic authentication (added per defense panel feedback) ---
+security = HTTPBasic()
+API_USERNAME = os.environ.get("SUDDSIGHT_USER", "reviewer")
+API_PASSWORD = os.environ.get("SUDDSIGHT_PASS", "suddsight2026")
+
+def verify_credentials(credentials: HTTPBasicCredentials = Depends(security)):
+    correct_username = secrets.compare_digest(credentials.username, API_USERNAME)
+    correct_password = secrets.compare_digest(credentials.password, API_PASSWORD)
+    if not (correct_username and correct_password):
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Invalid credentials",
+            headers={"WWW-Authenticate": "Basic"},
+        )
+    return credentials.username
 
 # --- Set up SQLite log ---
 DB_PATH = "data/processed/suddsight_predictions.db"
@@ -73,7 +91,7 @@ def root():
     return {"message": "SuddSight API - Interpretable Flood-Risk Prediction for the Sudd Wetland"}
 
 @app.post("/predict")
-def predict(req: PredictionRequest):
+def predict(req: PredictionRequest, user: str = Depends(verify_credentials)):
     input_df = pd.DataFrame([{
         "rainfall_mm": req.rainfall_mm,
         "rainfall_60d_cumulative": req.rainfall_60d_cumulative,
@@ -114,7 +132,7 @@ def predict(req: PredictionRequest):
     }
 
 @app.get("/history")
-def get_history(limit: int = 20):
+def get_history(limit: int = 20, user: str = Depends(verify_credentials)):
     conn = sqlite3.connect(DB_PATH)
     conn.row_factory = sqlite3.Row
     rows = conn.execute("SELECT * FROM predictions ORDER BY id DESC LIMIT ?", (limit,)).fetchall()
